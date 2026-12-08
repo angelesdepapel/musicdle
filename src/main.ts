@@ -67,6 +67,10 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return e;
 }
 
+/** Pausa entre celdas al revelar un intento (2,5 por segundo); igual que en style.css. */
+const REVEAL_MS = 400;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 const plural = (n: number, s: string) => `${n} ${s}${n === 1 ? "" : "s"}`;
 
 const input = $<HTMLInputElement>("guess-input");
@@ -100,6 +104,8 @@ function start(catalog: Catalog): void {
 
   let suggestions: Album[] = [];
   let selected = -1;
+  /** Mientras se revela un intento no se aceptan otros. */
+  let revealing = false;
 
   const won = () => state.guesses.includes(secret.id);
   const failed = () => state.guesses.filter((id) => id !== secret.id).length;
@@ -139,6 +145,8 @@ function start(catalog: Catalog): void {
           ...compareAlbums(g, secret).map((c) => cellNode(c, g)),
         );
       });
+    // Cada celda de la fila nueva espera su turno (la 0 es el nombre del disco).
+    if (newestIsNew) [...(rows[0]?.cells ?? [])].forEach((td, i) => td.style.setProperty("--i", String(i)));
     board.tBodies[0]!.replaceChildren(...rows);
   }
 
@@ -263,16 +271,23 @@ function start(catalog: Catalog): void {
   }
 
   function submit(a: Album): void {
-    if (won() || state.guesses.includes(a.id)) return;
+    if (revealing || won() || state.guesses.includes(a.id)) return;
     state.guesses.push(a.id);
     save(dateKey, state);
     input.value = "";
     suggestions = [];
     closeList();
-    status.textContent = a.id === secret.id ? "" : `${a.title} no es.`;
+    status.textContent = "";
     renderBoard(true);
-    renderHints();
-    renderWin();
+    // El resultado (no es / ganaste / pista nueva) aparece cuando termina de revelarse la fila.
+    const wait = reducedMotion.matches ? 0 : CATEGORIES.length * REVEAL_MS + 350;
+    revealing = true;
+    setTimeout(() => {
+      revealing = false;
+      status.textContent = a.id === secret.id ? "" : `${a.title} no es.`;
+      renderHints();
+      renderWin();
+    }, wait);
   }
 
   input.addEventListener("input", () => {
@@ -292,6 +307,7 @@ function start(catalog: Catalog): void {
       renderList();
     } else if (ev.key === "Enter") {
       ev.preventDefault();
+      if (revealing) return;
       const pick = suggestions[selected];
       if (pick) submit(pick);
     } else if (ev.key === "Escape") {

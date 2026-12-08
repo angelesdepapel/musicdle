@@ -346,8 +346,10 @@ td.lejos .arrow {
   margin-right: 4px;
 }
 
+/* El intento nuevo se revela celda por celda; --i lo pone main.ts (ver REVEAL_MS). */
 tbody tr.new td {
   animation: reveal 0.35s ease-out both;
+  animation-delay: calc(var(--i, 0) * 400ms);
 }
 
 @keyframes reveal {
