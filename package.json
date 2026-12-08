@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "test": "node --test \"test/**/*.test.ts\"",
-    "catalog": "node --env-file-if-exists=.env scripts/build-catalog.ts"
+    "catalog": "node --env-file-if-exists=.env scripts/build-catalog.ts",
+    "pool": "node --env-file-if-exists=.env scripts/build-pool.ts"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",

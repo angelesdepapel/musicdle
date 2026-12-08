@@ -1,3 +1,5 @@
+import type { Category } from "./logic/compare.ts";
+
 /** Un disco del catálogo, ya normalizado por scripts/build-catalog.ts. */
 export interface Album {
   /** MBID del release group de MusicBrainz. */
@@ -30,6 +32,8 @@ export interface Album {
   coverUrl?: string;
   /** Id del master de Discogs (para depurar). */
   discogsId?: number;
+  /** Categorías sin dato (solo en el modo aleatorio): se muestran "—" y cuentan como lejos. */
+  missing?: Category[];
 }
 
 export interface Catalog {

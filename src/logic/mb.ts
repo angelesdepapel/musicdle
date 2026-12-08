@@ -1,4 +1,7 @@
-/** Lógica pura para normalizar datos de MusicBrainz y Discogs (testeada en test/catalog.test.ts). */
+/** Lógica pura para normalizar datos de MusicBrainz (y duraciones de Discogs). La usan el script del catálogo y el modo aleatorio. */
+import type { Album } from "../types.ts";
+import type { Category } from "./compare.ts";
+import type { DiscogsParts } from "./discogs.ts";
 
 export interface MbRelease {
   id: string;
@@ -81,4 +84,87 @@ export function quantiles(values: readonly number[], parts: number): number[] {
   const v = values.slice().sort((a, b) => a - b);
   if (v.length === 0) return [];
   return Array.from({ length: parts - 1 }, (_, i) => v[Math.floor(((i + 1) * v.length) / parts)]!);
+}
+
+// ---------- disco completo desde MusicBrainz + Discogs (modo aleatorio) ----------
+
+export interface MbArtistCredit {
+  name: string;
+  joinphrase?: string;
+  artist: { id: string; name: string; country?: string | null };
+}
+
+export interface MbReleaseGroup {
+  id: string;
+  title: string;
+  "first-release-date"?: string;
+  "primary-type"?: string | null;
+  "secondary-types"?: string[];
+  "artist-credit"?: MbArtistCredit[];
+  relations?: { url?: { resource?: string } }[];
+}
+
+export interface MbTracklist {
+  media?: { tracks?: { length?: number | null }[] }[];
+}
+
+export function creditName(credits: readonly MbArtistCredit[] | undefined): string {
+  return (credits ?? []).map((a) => a.name + (a.joinphrase ?? "")).join("").trim() || "?";
+}
+
+export interface AlbumParts {
+  rg: MbReleaseGroup;
+  releases: readonly MbRelease[];
+  /** La edición original con sus pistas (inc=recordings); null si no se pudo traer. */
+  original: MbTracklist | null;
+  cover: { hex: string; url: string } | null;
+  /** null si el disco no tiene enlace a Discogs o no se pudo consultar. */
+  discogs: DiscogsParts | null;
+}
+
+/**
+ * Arma un Album igual que el catálogo: MusicBrainz para año, idioma, país, canciones, duración y
+ * carátula; Discogs para géneros, reediciones, nota y votos. Lo que falte queda en `missing`.
+ */
+export function albumFromParts({ rg, releases, original, cover, discogs }: AlbumParts): Album {
+  const missing: Category[] = [];
+  const lengths = (original?.media ?? []).flatMap((m) => (m.tracks ?? []).map((t) => (t.length ? t.length / 1000 : null)));
+  const durationSec = totalSeconds(lengths);
+  if (lengths.length === 0) missing.push("tracks");
+  if (durationSec === null) missing.push("duration");
+  const year = Number((rg["first-release-date"] ?? "").slice(0, 4)) || discogs?.master.year || 0;
+  if (!year) missing.push("year");
+  if (!cover) missing.push("color");
+
+  const genres = discogs?.master.genres ?? [];
+  const styles = discogs?.master.styles ?? [];
+  if (genres.length === 0 && styles.length === 0) missing.push("genre");
+  if (discogs?.versions == null) missing.push("reissues");
+  const rating = discogs?.release?.community?.rating;
+  if (!rating || rating.count === 0) missing.push("rating", "votes");
+
+  return {
+    id: rg.id,
+    title: rg.title,
+    artist: creditName(rg["artist-credit"]),
+    year,
+    language: pickLanguage(releases),
+    genres,
+    styles,
+    country: rg["artist-credit"]?.[0]?.artist.country ?? null,
+    reissues: Math.max(0, (discogs?.versions ?? 1) - 1),
+    tracks: lengths.length,
+    durationSec: durationSec ?? 0,
+    rating: rating ? Math.round(rating.average * 100) / 100 : 0,
+    ratingCount: rating?.count ?? 0,
+    coverColor: cover?.hex ?? "#000000",
+    ...(cover ? { coverUrl: cover.url } : {}),
+    ...(discogs ? { discogsId: discogs.master.id } : {}),
+    ...(missing.length > 0 ? { missing } : {}),
+  };
+}
+
+/** Escapa la sintaxis de Lucene para meter texto del usuario en una búsqueda de MusicBrainz. */
+export function escapeLucene(s: string): string {
+  return s.replace(/([+\-&|!(){}[\]^"~*?:\\/])/g, "\\$1");
 }

@@ -79,6 +79,22 @@ distribución real del catálogo (cuantiles).
 - Estética: paleta monocromo gótica del `CLAUDE.md` raíz. Celdas: blanco = igual,
   gris punteado = cerca, borde `#FF0033` = lejos.
 
+### Modos (2026-12-08)
+
+- **Diario**: base curada (`public/catalog.json`), 10 categorías, un disco por día.
+- **Aleatorio** (provisorio; el objetivo es la base curada): género al azar de
+  `public/pool.json` (los 20 discos con más "want" en Discogs de cada género de `seeds.ts`,
+  precalculado con `npm run pool` porque la búsqueda de Discogs exige clave; reusa la caché del
+  catálogo) → uno de los 20 al azar → datos en vivo: MusicBrainz por el enlace al master y Discogs
+  **sin clave** (masters, releases y versiones permiten CORS; 25 consultas/min por IP). Si le falta
+  algún dato, otro (hasta 8). Las 10 categorías, igual que el diario. Los intentos se buscan en
+  MusicBrainz (autocompletado, 400 ms) y se completan con Discogs si tienen enlace; si no, género,
+  reediciones, nota y votos salen "—". Botones "Otro disco" y "Rendirse".
+- Probado: el filtro "≥ 4 ediciones" de MusicBrainz daba discos demasiado oscuros, y de 4 discos
+  al azar de MusicBrainz sin filtro ninguno tenía enlace a Discogs. Por eso se parte de Discogs.
+- Si algún día se quiere la búsqueda de Discogs en vivo: un intermediario en Cloudflare Workers
+  que guarde la clave.
+
 ### Repo y hosting
 
 - Por ahora el código vive solo en esta carpeta.

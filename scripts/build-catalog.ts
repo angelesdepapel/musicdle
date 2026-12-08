@@ -32,8 +32,9 @@ import {
   pickOriginalRelease,
   quantiles,
   totalSeconds,
-} from "./catalog/pick.ts";
+} from "../src/logic/mb.ts";
 import { roundRobin, type Seed, SEEDS, seedLabel } from "./catalog/seeds.ts";
+import { acceptable, DG, type DgSearch, type DgSearchResult, searchUrl } from "./catalog/search.ts";
 
 // ---------- argumentos y credenciales ----------
 
@@ -61,21 +62,10 @@ const discogs = discogsService(DISCOGS_KEY, DISCOGS_SECRET);
 const mb = musicbrainzService();
 const covers = coverService();
 
-const DG = "https://api.discogs.com";
 const MB = "https://musicbrainz.org/ws/2";
 
 // ---------- tipos mínimos de las respuestas ----------
 
-interface DgSearchResult {
-  id: number;
-  title: string;
-  format?: string[];
-  cover_image?: string;
-}
-interface DgSearch {
-  pagination: { page: number; pages: number };
-  results: DgSearchResult[];
-}
 interface DgMaster {
   id: number;
   title: string;
@@ -115,28 +105,6 @@ interface MbArtist {
 }
 
 // ---------- semilla ----------
-
-function searchUrl(seed: Seed, page: number): string {
-  const p = new URLSearchParams({
-    type: "master",
-    format: "Album",
-    sort: "want",
-    sort_order: "desc",
-    per_page: "100",
-    page: String(page),
-  });
-  if (seed.style) p.set("style", seed.style);
-  if (seed.genre) p.set("genre", seed.genre);
-  return `${DG}/database/search?${p}`;
-}
-
-/** Descarta recopilaciones, "Various" y cosas que no son discos de estudio de un artista. */
-function acceptable(r: DgSearchResult): boolean {
-  const fmt = (r.format ?? []).map((f) => f.toLowerCase());
-  if (fmt.includes("compilation") || fmt.includes("mixed")) return false;
-  if (/^various\b/i.test(r.title)) return false;
-  return true;
-}
 
 function makeCursor(seed: Seed) {
   let page = 0;

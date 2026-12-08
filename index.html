@@ -15,7 +15,11 @@
   <body>
     <header class="top">
       <h1>Musicdle</h1>
-      <p class="sub">Adivina el disco del día · <span id="date"></span></p>
+      <p class="sub" id="subtitle"></p>
+      <nav class="modes" aria-label="Modo de juego">
+        <button type="button" data-mode="diario" aria-pressed="true">Diario</button>
+        <button type="button" data-mode="aleatorio" aria-pressed="false">Aleatorio</button>
+      </nav>
     </header>
 
     <p id="sample-banner" class="banner" hidden>
@@ -24,6 +28,10 @@
 
     <main>
       <section class="guess" aria-label="Proponer un disco">
+        <div id="random-bar" class="random-bar" hidden>
+          <button type="button" id="new-game">Otro disco</button>
+          <button type="button" id="give-up">Rendirse</button>
+        </div>
         <div class="combo">
           <input
             id="guess-input"

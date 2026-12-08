@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dominantColor, toHex } from "../scripts/catalog/cover.ts";
+import { dominantColor, toHex } from "../src/logic/dominant.ts";
 import {
   type MbRelease,
   parseDuration,
@@ -8,7 +8,7 @@ import {
   pickOriginalRelease,
   quantiles,
   totalSeconds,
-} from "../scripts/catalog/pick.ts";
+} from "../src/logic/mb.ts";
 import { roundRobin, type Seed } from "../scripts/catalog/seeds.ts";
 import { colorFamily } from "../src/logic/color.ts";
 
