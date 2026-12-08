@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dominantColor, toHex } from "../src/logic/dominant.ts";
 import {
+  luceneQuote,
+  matchReleaseGroup,
   type MbRelease,
   parseDuration,
   pickLanguage,
@@ -9,7 +11,7 @@ import {
   quantiles,
   totalSeconds,
 } from "../src/logic/mb.ts";
-import { roundRobin, type Seed } from "../scripts/catalog/seeds.ts";
+import { familySeeds, roundRobin } from "../scripts/catalog/seeds.ts";
 import { colorFamily } from "../src/logic/color.ts";
 
 const rel = (id: string, date: string | undefined, tracks: number, extra: Partial<MbRelease> = {}): MbRelease => ({
@@ -84,10 +86,7 @@ test("cuantiles", () => {
 });
 
 test("roundRobin: reparte por peso, no repite y se detiene en el objetivo", async () => {
-  const seeds: Seed[] = [
-    { style: "A", weight: 3 },
-    { style: "B", weight: 1 },
-  ];
+  const seeds = [{ weight: 3 }, { weight: 1 }];
   const lists = [
     [1, 2, 3, 4, 5, 6, 7],
     [3, 10, 11, 12],
@@ -103,7 +102,7 @@ test("roundRobin: reparte por peso, no repite y se detiene en el objetivo", asyn
 });
 
 test("roundRobin: termina si todas las listas se agotan", async () => {
-  const out = await roundRobin([{ style: "A", weight: 2 }], async () => null, 10);
+  const out = await roundRobin([{ weight: 2 }], async () => null, 10);
   assert.deepEqual(out, []);
 });
 
@@ -134,4 +133,59 @@ test("color predominante: gana la familia con más píxeles aunque esté reparti
 test("color predominante: imagen de un solo color devuelve ese color", () => {
   assert.equal(dominantColor(image([[255, 0, 51, 100]]), 1), "#ff0033");
   assert.equal(toHex({ r: 0, g: 15.6, b: 255 }), "#0010ff");
+});
+
+test("edición más coleccionada; null sin versiones", async () => {
+  const { mostCollectedVersion } = await import("../scripts/catalog/versions.ts");
+  const v = (id: number, n?: number) => ({ id, stats: n === undefined ? undefined : { community: { in_collection: n } } });
+  assert.equal(mostCollectedVersion([v(1, 50), v(2, 10327), v(3), v(4, 6310)]), 2);
+  assert.equal(mostCollectedVersion([v(7)]), 7);
+  assert.equal(mostCollectedVersion([]), null);
+});
+
+test("roundRobin: pesos fraccionarios aportan cada varias rondas", async () => {
+  // A: 1 por ronda; B: 0,5 por ronda → B aporta en las rondas 2 y 4.
+  const lists = [[1, 2, 3, 4], [100, 101, 102]];
+  const pos = [0, 0];
+  const next = async (i: number) => {
+    const v = lists[i]![pos[i]!++];
+    return v === undefined ? null : { id: v };
+  };
+  const out = await roundRobin([{ weight: 1 }, { weight: 0.5 }], next, 6);
+  assert.deepEqual(out.map((x) => x.id), [1, 2, 100, 3, 4, 101]);
+});
+
+test("familySeeds: cuota por familia, destacados x3, en 'poco' solo destacados, 'nada' fuera", () => {
+  const seeds = familySeeds([
+    { name: "Mucho", amount: 3, items: [[{ style: "A" }, true], [{ style: "B" }, false]] },
+    { name: "Poco", amount: 1, items: [[{ style: "C" }, true], [{ style: "D" }, false]] },
+    { name: "Nada", amount: 0, items: [[{ style: "E" }, true]] },
+  ]);
+  const w = Object.fromEntries(seeds.map((s) => [s.style, s.weight]));
+  assert.deepEqual(w, { A: 7.5, B: 2.5, C: 2 });
+  // La cuota de la familia se respeta.
+  assert.equal(w.A! + w.B!, 10);
+});
+
+test("búsqueda en MusicBrainz: solo acepta título y artista exactos, prefiere Album", () => {
+  const hit = (id: string, title: string, artist: string, type = "Album", score = 100) => ({
+    id,
+    title,
+    score,
+    "primary-type": type,
+    "artist-credit": [{ name: artist, artist: { name: artist } }],
+  });
+  const hits = [
+    hit("single", "Pateando piedras", "Los Prisioneros", "Single", 100),
+    hit("album", "Pateando Piedras", "Los Prisioneros", "Album", 90),
+    hit("otro", "Pateando piedras (remaster)", "Los Prisioneros"),
+  ];
+  assert.equal(matchReleaseGroup(hits, "Pateando piedras", "Los Prisioneros"), "album");
+  assert.equal(matchReleaseGroup(hits, "Pateando piedras", "Los Tres"), null);
+  assert.equal(matchReleaseGroup([hit("t", "Canción de lejos", "Los Bunkers")], "Cancion De Lejos", "Los Bunkers"), "t");
+  assert.equal(matchReleaseGroup([], "x", "y"), null);
+});
+
+test("luceneQuote escapa comillas y barras", () => {
+  assert.equal(luceneQuote('Say "hi" \\o/'), '"Say \\"hi\\" \\\\o/"');
 });

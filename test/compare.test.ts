@@ -26,18 +26,18 @@ test("año: exacto, cerca (±5) y lejos, con flecha hacia el secreto", () => {
 });
 
 test("rangos: mismo rango verde, rango vecino amarillo, otro rojo", () => {
-  const secret = album({ tracks: 11 }); // 10–12
+  const secret = album({ tracks: 11 }); // 11–12
   assert.equal(compareCategory("tracks", album({ tracks: 12 }), secret).verdict, "correcto");
-  const vecino = compareCategory("tracks", album({ tracks: 8 }), secret); // 7–9
+  const vecino = compareCategory("tracks", album({ tracks: 10 }), secret); // 10
   assert.equal(vecino.verdict, "cerca");
   assert.equal(vecino.direction, "mas");
-  const lejos = compareCategory("tracks", album({ tracks: 25 }), secret); // 21+
+  const lejos = compareCategory("tracks", album({ tracks: 25 }), secret); // 16+
   assert.equal(lejos.verdict, "lejos");
   assert.equal(lejos.direction, "menos");
 });
 
 test("mismo rango aunque el número exacto difiera no da flecha", () => {
-  const cell = compareCategory("votes", album({ ratingCount: 160 }), album({ ratingCount: 390 }));
+  const cell = compareCategory("collectors", album({ collectors: 6_000 }), album({ collectors: 11_000 }));
   assert.equal(cell.verdict, "correcto");
   assert.equal(cell.direction, null);
 });

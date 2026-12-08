@@ -1,5 +1,3 @@
-import type { Category } from "./logic/compare.ts";
-
 /** Un disco del catálogo, ya normalizado por scripts/build-catalog.ts. */
 export interface Album {
   /** MBID del release group de MusicBrainz. */
@@ -22,18 +20,16 @@ export interface Album {
   tracks: number;
   /** Duración total de la edición original, en segundos. */
   durationSec: number;
-  /** Nota promedio de la comunidad de Discogs (1–5). */
+  /** Nota promedio en Discogs (1–5) de la edición más coleccionada. */
   rating: number;
-  /** Cantidad de ratings en Discogs (popularidad). */
-  ratingCount: number;
+  /** Personas que tienen el disco en su colección en Discogs, sumando ediciones (popularidad). */
+  collectors: number;
   /** Color predominante de la carátula, "#rrggbb". */
   coverColor: string;
   /** URL de la carátula (Cover Art Archive o Discogs), opcional. */
   coverUrl?: string;
   /** Id del master de Discogs (para depurar). */
   discogsId?: number;
-  /** Categorías sin dato (solo en el modo aleatorio): se muestran "—" y cuentan como lejos. */
-  missing?: Category[];
 }
 
 export interface Catalog {

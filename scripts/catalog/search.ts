@@ -1,5 +1,5 @@
-/** Búsqueda de Discogs por estilo, ordenada por "want". La usan el catálogo y el pool aleatorio. */
-import type { Seed } from "./seeds.ts";
+/** Búsqueda de Discogs por estilo, ordenada por "want" (semilla del catálogo). */
+import type { Query } from "./seeds.ts";
 
 export const DG = "https://api.discogs.com";
 
@@ -16,7 +16,7 @@ export interface DgSearch {
   results: DgSearchResult[];
 }
 
-export function searchUrl(seed: Seed, page: number): string {
+export function searchUrl(seed: Query, page: number): string {
   const p = new URLSearchParams({
     type: "master",
     format: "Album",
@@ -27,6 +27,8 @@ export function searchUrl(seed: Seed, page: number): string {
   });
   if (seed.style) p.set("style", seed.style);
   if (seed.genre) p.set("genre", seed.genre);
+  if (seed.country) p.set("country", seed.country);
+  if (seed.year) p.set("year", seed.year);
   return `${DG}/database/search?${p}`;
 }
 

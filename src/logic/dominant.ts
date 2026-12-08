@@ -1,7 +1,6 @@
 /**
  * Color predominante de una carátula, a partir de sus píxeles RGBA.
- * Lo usan el script del catálogo (decodificando JPEG con jpeg-js) y el modo aleatorio
- * (leyendo la imagen con un canvas en el navegador).
+ * Lo usa el script del catálogo (decodificando JPEG con jpeg-js).
  *
  * Como el juego compara familias de color, primero se busca la familia con más píxeles y luego,
  * dentro de ella, el tono más frecuente (cuantizado a 4 bits por canal) y se promedian sus píxeles.

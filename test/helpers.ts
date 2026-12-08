@@ -15,7 +15,7 @@ export function album(over: Partial<Album> = {}): Album {
     tracks: 11,
     durationSec: 45 * 60,
     rating: 3.9,
-    ratingCount: 300,
+    collectors: 5_000,
     coverColor: "#000000",
     ...over,
   };

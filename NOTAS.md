@@ -43,8 +43,8 @@ la UI; la página muestra un aviso mientras sea así.
 | 5 | Reediciones | Discogs (versiones del master − 1) | ninguna, 1, pocas (2–9), muchas (10+) |
 | 6 | Canciones | MusicBrainz (edición original) | rango; amarillo rango vecino; flecha |
 | 7 | Duración | MusicBrainz (edición original) | rango; amarillo rango vecino; flecha |
-| 8 | Nota | Discogs (promedio comunidad, 1–5) | rango; amarillo rango vecino; flecha |
-| 9 | Votos | Discogs (cantidad de ratings) | rango; amarillo rango vecino; flecha |
+| 8 | Nota | Discogs (edición más coleccionada, 1–5) | rango; amarillo rango vecino; flecha |
+| 9 | Coleccionistas | Discogs (gente que lo tiene, sumando ediciones) | rango; amarillo rango vecino; flecha |
 | 10 | Color | Color predominante de la carátula | familia (negro, gris, blanco, rojo, naranja, marrón, amarillo, verde, cian, azul, morado, rosa); amarillo si es vecina. Se muestra la muestra del hex |
 
 Fuera por ahora: puesto en el top de su año (esperar API de RYM).
@@ -79,21 +79,13 @@ distribución real del catálogo (cuantiles).
 - Estética: paleta monocromo gótica del `CLAUDE.md` raíz. Celdas: blanco = igual,
   gris punteado = cerca, borde `#FF0033` = lejos.
 
-### Modos (2026-12-08)
+### Modo aleatorio: descartado (2026-12-08)
 
-- **Diario**: base curada (`public/catalog.json`), 10 categorías, un disco por día.
-- **Aleatorio** (provisorio; el objetivo es la base curada): género al azar de
-  `public/pool.json` (los 20 discos con más "want" en Discogs de cada género de `seeds.ts`,
-  precalculado con `npm run pool` porque la búsqueda de Discogs exige clave; reusa la caché del
-  catálogo) → uno de los 20 al azar → datos en vivo: MusicBrainz por el enlace al master y Discogs
-  **sin clave** (masters, releases y versiones permiten CORS; 25 consultas/min por IP). Si le falta
-  algún dato, otro (hasta 8). Las 10 categorías, igual que el diario. Los intentos se buscan en
-  MusicBrainz (autocompletado, 400 ms) y se completan con Discogs si tienen enlace; si no, género,
-  reediciones, nota y votos salen "—". Botones "Otro disco" y "Rendirse".
-- Probado: el filtro "≥ 4 ediciones" de MusicBrainz daba discos demasiado oscuros, y de 4 discos
-  al azar de MusicBrainz sin filtro ninguno tenía enlace a Discogs. Por eso se parte de Discogs.
-- Si algún día se quiere la búsqueda de Discogs en vivo: un intermediario en Cloudflare Workers
-  que guarde la clave.
+- Se probó un modo con un disco al azar en vivo. Con MusicBrainz solo, los discos salían
+  demasiado oscuros (y casi ninguno tenía enlace a Discogs). Con Discogs no se puede: **toda su API
+  exige clave** (incluso masters y releases; responde 401), y un sitio estático no la puede
+  esconder. Se quitó para concentrarse en la base curada. Si vuelve: intermediario en Cloudflare
+  Workers con la clave, o un modo "infinito" sobre la misma base.
 
 ### Repo y hosting
 
@@ -105,15 +97,20 @@ distribución real del catálogo (cuantiles).
 - Semilla: búsquedas de Discogs por estilo, `type=master&format=Album&sort=want` (orden no
   documentado pero funciona; "want" saca más discos de culto que "have"). Se excluyen
   recopilaciones y "Various".
-- Estilos en `scripts/catalog/seeds.ts`: peso 3 para los de RYM (post-hardcore, midwest emo,
-  screamo, black metal y variantes, shoegaze, slowcore, post-punk, IDM, free jazz, MPB, nueva
-  canción...), peso 1 para anclas reconocibles. Se mezclan por rondas sin repetir.
-- Cruce exacto Discogs → MusicBrainz por el enlace al master que guarda MusicBrainz; sin enlace
-  el disco se descarta.
+- Semillas en `scripts/catalog/seeds.ts`, por **familias** según el cuestionario de Gabriel
+  (2026-12-08): cuota por ronda poco = 2, normal = 5, mucho = 10; destacados x3; en "poco" solo
+  destacados. Incluye Chile (rock, pop, electrónica, hip hop, folclor, 2014–2025), Latinoamérica
+  por país y emo/screamo latino. Pesos fraccionarios, mezcla por rondas sin repetir.
+- Búsquedas por país: Discogs filtra por país de la edición, así que se exige además que el
+  artista sea de ese país (MusicBrainz).
+- `npm run catalog -- --dry-run`: solo arma la lista de candidatos y muestra la variedad.
+- Cruce Discogs → MusicBrainz por el enlace al master que guarda MusicBrainz. Sin enlace (le
+  pasaba a 3 de cada 4 candidatos chilenos), se busca en MusicBrainz por título y artista y solo
+  se acepta si ambos coinciden exactamente (sin tildes ni mayúsculas); si no, se descarta.
 - Edición original: ediciones oficiales del primer año, la cantidad de canciones más común, la
   más antigua. Duración: MusicBrainz; respaldo, tracklist del master de Discogs.
-- Nota y votos: del `main_release` del master en Discogs (los ratings de Discogs son por
-  edición, por eso los votos son bajos: decenas a cientos).
+- Nota: de la edición más coleccionada del master (respaldo: la principal); sin nota, fuera.
+  Coleccionistas: `community.have` del resultado de búsqueda (suma de todas las ediciones).
 - Color: carátula de 250 px de Cover Art Archive (respaldo: imagen de Discogs), familia con más
   píxeles y, dentro de ella, el tono más frecuente.
 - Caché en `scripts/.cache` (no se sube); al final imprime cuantiles para recalibrar los rangos.

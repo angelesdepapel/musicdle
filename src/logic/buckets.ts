@@ -1,8 +1,9 @@
 /**
  * Rangos de las categorías numéricas.
  *
- * Los límites son PROVISORIOS: se ajustan mirando la distribución real del catálogo
- * (idealmente cuantiles, para que cada rango tenga una cantidad parecida de discos).
+ * Los límites salen de los cuantiles del catálogo real (corrida del 2026-12-08, 3000 discos),
+ * para que cada rango tenga una cantidad parecida de discos. Si el catálogo cambia mucho,
+ * `npm run catalog` imprime los cuantiles nuevos.
  *
  * Cada tabla es una lista de límites superiores exclusivos: con [10, 20], el rango 0 es
  * x < 10, el 1 es 10 ≤ x < 20 y el 2 es x ≥ 20.
@@ -20,27 +21,30 @@ function spec(bounds: readonly number[], labels: readonly string[]): BucketSpec 
   return { bounds, labels };
 }
 
-export const TRACKS = spec([7, 10, 13, 16, 21], ["≤ 6", "7–9", "10–12", "13–15", "16–20", "21 +"]);
+export const TRACKS = spec([8, 10, 11, 13, 16], ["≤ 7", "8–9", "10", "11–12", "13–15", "16 +"]);
 
 /** En segundos. */
 export const DURATION = spec(
-  [30 * 60, 40 * 60, 50 * 60, 60 * 60, 75 * 60],
-  ["< 30 min", "30–40 min", "40–50 min", "50–60 min", "60–75 min", "75 min +"],
+  [35 * 60, 40 * 60, 45 * 60, 50 * 60, 60 * 60],
+  ["< 35 min", "35–40 min", "40–45 min", "45–50 min", "50–60 min", "60 min +"],
 );
 
 export const RATING = spec(
-  [3.5, 3.8, 4.0, 4.2, 4.4],
-  ["< 3,5", "3,5–3,8", "3,8–4,0", "4,0–4,2", "4,2–4,4", "4,4 +"],
+  [4.25, 4.4, 4.5, 4.6, 4.7],
+  ["< 4,25", "4,25–4,4", "4,4–4,5", "4,5–4,6", "4,6–4,7", "4,7 +"],
 );
 
-/** Cantidad de ratings en Discogs. */
-export const RATING_COUNT = spec(
-  [50, 150, 400, 1_000, 2_500],
-  ["< 50", "50–150", "150–400", "400–1000", "1000–2500", "2500 +"],
+/** Coleccionistas en Discogs (suma de todas las ediciones). */
+export const COLLECTORS = spec(
+  [1_500, 5_000, 12_000, 25_000, 55_000],
+  ["< 1,5 mil", "1,5–5 mil", "5–12 mil", "12–25 mil", "25–55 mil", "55 mil +"],
 );
 
-/** Reediciones: ninguna, 1, pocas, muchas. */
-export const REISSUES = spec([1, 2, 10], ["ninguna", "1", "pocas (2–9)", "muchas (10 +)"]);
+/**
+ * Reediciones = versiones del master en Discogs menos una. Discogs cuenta cada prensaje,
+ * formato y país, así que los números son altos; los cortes salen de los cuartiles.
+ */
+export const REISSUES = spec([15, 40, 100], ["< 15", "15–39", "40–99", "100 +"]);
 
 /** Índice del rango donde cae `value`. */
 export function bucketOf(value: number, s: BucketSpec): number {

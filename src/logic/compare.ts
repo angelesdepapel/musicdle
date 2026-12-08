@@ -4,7 +4,7 @@ import {
   bucketLabel,
   bucketOf,
   DURATION,
-  RATING_COUNT,
+  COLLECTORS,
   RATING,
   REISSUES,
   TRACKS,
@@ -26,7 +26,7 @@ export const CATEGORIES = [
   "tracks",
   "duration",
   "rating",
-  "votes",
+  "collectors",
   "color",
 ] as const;
 
@@ -42,7 +42,7 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   tracks: "Canciones",
   duration: "Duración",
   rating: "Nota",
-  votes: "Votos",
+  collectors: "Coleccionistas",
   color: "Color",
 };
 
@@ -108,10 +108,6 @@ function compareColor(guess: string, secret: string): Omit<Cell, "category"> {
 }
 
 export function compareCategory(category: Category, guess: Album, secret: Album): Cell {
-  // Dato faltante (p. ej. un intento sin duración en MusicBrainz): rojo, sin flecha.
-  if (guess.missing?.includes(category) || secret.missing?.includes(category)) {
-    return { category, verdict: "lejos", direction: null };
-  }
   let r: Omit<Cell, "category">;
   switch (category) {
     case "year": {
@@ -143,8 +139,8 @@ export function compareCategory(category: Category, guess: Album, secret: Album)
     case "rating":
       r = compareBucketed(guess.rating, secret.rating, RATING);
       break;
-    case "votes":
-      r = compareBucketed(guess.ratingCount, secret.ratingCount, RATING_COUNT);
+    case "collectors":
+      r = compareBucketed(guess.collectors, secret.collectors, COLLECTORS);
       break;
     case "color":
       r = compareColor(guess.coverColor, secret.coverColor);
@@ -153,17 +149,12 @@ export function compareCategory(category: Category, guess: Album, secret: Album)
   return { category, ...r };
 }
 
-export function compareAlbums(
-  guess: Album,
-  secret: Album,
-  categories: readonly Category[] = CATEGORIES,
-): Cell[] {
-  return categories.map((c) => compareCategory(c, guess, secret));
+export function compareAlbums(guess: Album, secret: Album): Cell[] {
+  return CATEGORIES.map((c) => compareCategory(c, guess, secret));
 }
 
 /** Texto que se muestra en la celda de una categoría para un disco. */
 export function displayValue(category: Category, a: Album): string {
-  if (a.missing?.includes(category)) return "—";
   switch (category) {
     case "year":
       return String(a.year);
@@ -181,8 +172,8 @@ export function displayValue(category: Category, a: Album): string {
       return bucketLabel(a.durationSec, DURATION);
     case "rating":
       return bucketLabel(a.rating, RATING);
-    case "votes":
-      return bucketLabel(a.ratingCount, RATING_COUNT);
+    case "collectors":
+      return bucketLabel(a.collectors, COLLECTORS);
     case "color":
       return colorFamily(a.coverColor);
   }
