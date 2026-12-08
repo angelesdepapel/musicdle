@@ -41,10 +41,10 @@ export const COLLECTORS = spec(
 );
 
 /**
- * Reediciones = versiones del master en Discogs menos una. Discogs cuenta cada prensaje,
- * formato y país, así que los números son altos; los cortes salen de los cuartiles.
+ * Reediciones especiales (deluxe, expandidas, aniversario, remaster), contadas por año.
+ * Con el catálogo de 3000: ~31 % ninguna, ~18 % una, ~22 % 2–4, ~28 % 5 o más.
  */
-export const REISSUES = spec([15, 40, 100], ["< 15", "15–39", "40–99", "100 +"]);
+export const REISSUES = spec([1, 2, 5], ["ninguna", "1", "2–4", "5 +"]);
 
 /** Índice del rango donde cae `value`. */
 export function bucketOf(value: number, s: BucketSpec): number {

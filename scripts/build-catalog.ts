@@ -7,7 +7,7 @@
  * 1. Semilla: búsquedas de Discogs por estilo ordenadas por "want" (scripts/catalog/seeds.ts),
  *    mezcladas por rondas con prioridad a los estilos de RYM.
  * 2. Por disco:
- *    - Discogs: géneros, estilos, versiones (→ reediciones), nota y cantidad de ratings.
+ *    - Discogs: géneros, estilos, versiones (→ reediciones especiales por año), nota y coleccionistas.
  *    - MusicBrainz (por el enlace al master de Discogs): título, artista, año, idioma, país,
  *      canciones y duración de la edición original.
  *    - Cover Art Archive (o la imagen de Discogs): color predominante de la carátula.
@@ -38,7 +38,7 @@ import {
 } from "../src/logic/mb.ts";
 import { roundRobin, type Seed, SEEDS, seedLabel } from "./catalog/seeds.ts";
 import { acceptable, DG, type DgSearch, type DgSearchResult, searchUrl } from "./catalog/search.ts";
-import { type DgVersion, mostCollectedVersion } from "./catalog/versions.ts";
+import { type DgVersion, mostCollectedVersion, specialEditions } from "./catalog/versions.ts";
 
 // ---------- argumentos y credenciales ----------
 
@@ -83,7 +83,7 @@ interface DgMaster {
   tracklist?: { type_?: string; duration?: string }[];
 }
 interface DgVersions {
-  pagination: { items: number };
+  pagination: { items: number; pages: number };
   versions?: DgVersion[];
 }
 interface DgRelease {
@@ -207,6 +207,18 @@ async function coverColor(rgId: string, discogsImage: string | undefined): Promi
   return null;
 }
 
+/** Todas las versiones de un master (de a 100 por página). */
+async function allVersions(masterId: number): Promise<DgVersion[] | null> {
+  const url = (page: number) => `${DG}/masters/${masterId}/versions?per_page=100${page > 1 ? `&page=${page}` : ""}`;
+  const first = await getJson<DgVersions>(discogs, url(1));
+  if (!first) return null;
+  const out = [...(first.versions ?? [])];
+  for (let page = 2; page <= first.pagination.pages; page++) {
+    out.push(...((await getJson<DgVersions>(discogs, url(page)))?.versions ?? []));
+  }
+  return out;
+}
+
 async function buildAlbum(c: Candidate): Promise<Album> {
   const master = await getJson<DgMaster>(discogs, `${DG}/masters/${c.id}`);
   if (!master) throw new Dropped("sin master");
@@ -247,7 +259,7 @@ async function buildAlbum(c: Candidate): Promise<Album> {
     : cleanDiscogsName(master.artists?.[0]?.name ?? "?");
 
   const [versions, country, cover] = await Promise.all([
-    getJson<DgVersions>(discogs, `${DG}/masters/${master.id}/versions?per_page=100`),
+    allVersions(master.id),
     artistCountry(credits[0]),
     coverColor(rgId, c.cover_image),
   ]);
@@ -260,7 +272,7 @@ async function buildAlbum(c: Candidate): Promise<Album> {
   // Nota: de la edición que más gente tiene (suele juntar más votos); si no tiene, la principal.
   const ratingOf = async (releaseId: number) =>
     (await getJson<DgRelease>(discogs, `${DG}/releases/${releaseId}`))?.community?.rating;
-  const top = mostCollectedVersion(versions?.versions ?? []);
+  const top = mostCollectedVersion(versions ?? []);
   let rating = top !== null ? await ratingOf(top) : undefined;
   if (!rating?.count && top !== master.main_release) rating = await ratingOf(master.main_release);
   if (!rating?.count) throw new Dropped("sin nota");
@@ -274,7 +286,7 @@ async function buildAlbum(c: Candidate): Promise<Album> {
     genres: master.genres ?? [],
     styles: master.styles ?? [],
     country,
-    reissues: Math.max(0, (versions?.pagination.items ?? 1) - 1),
+    reissues: specialEditions(versions ?? []),
     tracks,
     durationSec,
     rating: Math.round(rating.average * 100) / 100,
@@ -370,7 +382,9 @@ async function main(): Promise<void> {
   console.error(`  duración (min): ${q((a) => Math.round(a.durationSec / 60))}`);
   console.error(`  nota: ${q((a) => a.rating)}`);
   console.error(`  coleccionistas: ${q((a) => a.collectors)}`);
-  console.error(`  reediciones (4): ${q((a) => a.reissues, 4)}`);
+  const re = new Map<number, number>();
+  for (const a of albums) re.set(Math.min(a.reissues, 10), (re.get(Math.min(a.reissues, 10)) ?? 0) + 1);
+  console.error(`  reediciones especiales (cantidad: discos): ${[...re].sort((x, y) => x[0] - y[0]).map(([k, n]) => `${k === 10 ? "10+" : k}: ${n}`).join(", ")}`);
   // De qué semilla salió cada disco aceptado.
   const seedOf = new Map(candidates.map((c) => [c.id, c.seed]));
   const perSeed = new Map<number, number>();

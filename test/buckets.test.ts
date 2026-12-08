@@ -11,10 +11,10 @@ test("los límites son superiores exclusivos", () => {
   assert.equal(bucketOf(99, TRACKS), 5);
 });
 
-test("reediciones: < 15, 15–39, 40–99, 100 +", () => {
-  assert.equal(bucketLabel(0, REISSUES), "< 15");
-  assert.equal(bucketLabel(14, REISSUES), "< 15");
-  assert.equal(bucketLabel(15, REISSUES), "15–39");
-  assert.equal(bucketLabel(99, REISSUES), "40–99");
-  assert.equal(bucketLabel(100, REISSUES), "100 +");
+test("reediciones: ninguna, 1, 2–4, 5 +", () => {
+  assert.equal(bucketLabel(0, REISSUES), "ninguna");
+  assert.equal(bucketLabel(1, REISSUES), "1");
+  assert.equal(bucketLabel(2, REISSUES), "2–4");
+  assert.equal(bucketLabel(4, REISSUES), "2–4");
+  assert.equal(bucketLabel(5, REISSUES), "5 +");
 });

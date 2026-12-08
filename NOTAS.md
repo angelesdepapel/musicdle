@@ -40,7 +40,7 @@ la UI; la página muestra un aviso mientras sea así.
 | 2 | Idioma | MusicBrainz | exacto |
 | 3 | Género | Discogs (géneros/estilos) | verde mismos estilos, amarillo si comparten estilo o género |
 | 4 | País | MusicBrainz (área del artista) | exacto (¿amarillo por continente?) |
-| 5 | Reediciones | Discogs (versiones del master − 1) | ninguna, 1, pocas (2–9), muchas (10+) |
+| 5 | Reediciones | Discogs: ediciones especiales (deluxe, expandida, aniversario, remaster) contadas por año; no cuentan formatos ni países | ninguna, 1, 2–4, 5 + |
 | 6 | Canciones | MusicBrainz (edición original) | rango; amarillo rango vecino; flecha |
 | 7 | Duración | MusicBrainz (edición original) | rango; amarillo rango vecino; flecha |
 | 8 | Nota | Discogs (edición más coleccionada, 1–5) | rango; amarillo rango vecino; flecha |

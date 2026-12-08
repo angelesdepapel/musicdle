@@ -398,3 +398,23 @@ tbody tr.new td {
     font-size: 40px;
   }
 }
+
+/* Descripción de cada categoría (encabezados de la tabla y botones de pista). */
+th.has-tip {
+  cursor: help;
+  text-decoration: underline dotted var(--borde);
+  text-underline-offset: 3px;
+}
+
+.tip {
+  position: fixed;
+  z-index: 10;
+  max-width: 280px;
+  padding: 8px 10px;
+  background: var(--panel);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+}

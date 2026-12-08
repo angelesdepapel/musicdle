@@ -2,6 +2,7 @@ import "./style.css";
 import type { Album, Catalog } from "./types.ts";
 import {
   CATEGORIES,
+  CATEGORY_DESCRIPTIONS,
   CATEGORY_NAMES,
   type Category,
   type Cell,
@@ -82,6 +83,39 @@ const hintRevealed = $<HTMLDListElement>("hint-revealed");
 const winBox = $<HTMLElement>("win");
 const board = $<HTMLTableElement>("board");
 
+// ---------- tooltip de las categorías ----------
+
+// Un solo elemento flotante (position: fixed) para que no lo recorte el scroll de la tabla.
+const tip = el("div", { className: "tip" });
+tip.id = "tip";
+tip.setAttribute("role", "tooltip");
+tip.hidden = true;
+document.body.append(tip);
+// Al hacer scroll quedaría flotando lejos de su encabezado.
+window.addEventListener("scroll", () => (tip.hidden = true), { capture: true, passive: true });
+
+function withTip(target: HTMLElement, text: string): void {
+  if (!target.matches("button")) target.tabIndex = 0;
+  target.setAttribute("aria-describedby", "tip");
+  const show = () => {
+    tip.textContent = text;
+    tip.hidden = false;
+    const r = target.getBoundingClientRect();
+    const w = tip.offsetWidth;
+    tip.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8))}px`;
+    // Debajo del encabezado; si no cabe, arriba.
+    const below = r.bottom + 6;
+    tip.style.top = `${below + tip.offsetHeight > window.innerHeight ? r.top - tip.offsetHeight - 6 : below}px`;
+  };
+  const hide = () => {
+    tip.hidden = true;
+  };
+  target.addEventListener("mouseenter", show);
+  target.addEventListener("focus", show);
+  target.addEventListener("mouseleave", hide);
+  target.addEventListener("blur", hide);
+}
+
 // ---------- juego ----------
 
 async function loadCatalog(): Promise<Catalog> {
@@ -111,7 +145,16 @@ function start(catalog: Catalog): void {
   const failed = () => state.guesses.filter((id) => id !== secret.id).length;
 
   board.tHead!.replaceChildren(
-    el("tr", {}, el("th", { text: "Disco" }), ...CATEGORIES.map((c) => el("th", { text: CATEGORY_NAMES[c] }))),
+    el(
+      "tr",
+      {},
+      el("th", { text: "Disco" }),
+      ...CATEGORIES.map((c) => {
+        const th = el("th", { className: "has-tip", text: CATEGORY_NAMES[c] });
+        withTip(th, CATEGORY_DESCRIPTIONS[c]);
+        return th;
+      }),
+    ),
   );
 
   function cellNode(cell: Cell, guess: Album): HTMLTableCellElement {
@@ -163,6 +206,7 @@ function start(catalog: Catalog): void {
         ? CATEGORIES.filter((c) => !state.hints.includes(c)).map((c) => {
             const b = el("button", { text: CATEGORY_NAMES[c] });
             b.type = "button";
+            withTip(b, CATEGORY_DESCRIPTIONS[c]);
             b.addEventListener("click", () => {
               state.hints.push(c);
               save(dateKey, state);

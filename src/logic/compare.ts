@@ -46,6 +46,25 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   color: "Color",
 };
 
+const NEAR_RANGE = "Amarillo: rango vecino. La flecha dice si el disco del día tiene más (↑) o menos (↓).";
+
+/** Lo que muestra el tooltip de cada encabezado. */
+export const CATEGORY_DESCRIPTIONS: Record<Category, string> = {
+  year: "Año del primer lanzamiento. Amarillo: a 5 años o menos. La flecha dice si el disco del día es más nuevo (↑) o más antiguo (↓).",
+  language: "Idioma principal de las letras, según MusicBrainz. Los instrumentales salen con —.",
+  genre: "Estilos del disco en Discogs. Verde: los mismos; amarillo: comparte alguno.",
+  country: "País de origen del artista, según MusicBrainz.",
+  reissues:
+    "Ediciones especiales que tuvo el disco después del original: deluxe, expandidas, de aniversario " +
+    "o remasterizadas (Discogs). Se cuentan por año: un remaster que sale en CD y vinilo el mismo año es una. " +
+    NEAR_RANGE,
+  tracks: "Canciones de la edición original. " + NEAR_RANGE,
+  duration: "Duración de la edición original. " + NEAR_RANGE,
+  rating: "Nota promedio en Discogs (de 1 a 5), de la edición con más coleccionistas. " + NEAR_RANGE,
+  collectors: "Cuántas personas tienen el disco en su colección de Discogs, sumando todas las ediciones. " + NEAR_RANGE,
+  color: "Color predominante de la carátula. Amarillo: color vecino (por ejemplo, rojo y naranja).",
+};
+
 export interface Cell {
   category: Category;
   verdict: Verdict;

@@ -189,3 +189,23 @@ test("búsqueda en MusicBrainz: solo acepta título y artista exactos, prefiere 
 test("luceneQuote escapa comillas y barras", () => {
   assert.equal(luceneQuote('Say "hi" \\o/'), '"Say \\"hi\\" \\\\o/"');
 });
+
+test("reediciones especiales: por año, sin contar formatos ni países", async () => {
+  const { specialEditions } = await import("../scripts/catalog/versions.ts");
+  const v = (format: string, released: string, title = "Disco") => ({ id: 1, format, released, title });
+  assert.equal(
+    specialEditions([
+      v("LP, Album", "1991"), // original
+      v("CD, Album, Reissue", "1996"), // reedición simple: no cuenta
+      v("CD, Album, Remastered", "2009"),
+      v("LP, Album, Remastered", "2009-10-01"), // mismo año, otro formato
+      v("Cassette, Album, Remastered", "2009"),
+      v("CD, Album, Deluxe Edition", "2011"),
+      v("LP, Album", "2016", "Disco (25th Anniversary Edition)"), // marcado en el título
+      v("CD, Album, Expanded", "0"),
+      v("CD, Album, Expanded", ""), // sin fecha: cuentan juntas
+    ]),
+    4,
+  );
+  assert.equal(specialEditions([v("LP, Album", "1991"), v("CD, Album, Reissue", "2001")]), 0);
+});
