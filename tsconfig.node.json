@@ -1,0 +1,16 @@
+{
+  // Código que corre en Node: tests, script del catálogo y config de Vite.
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true
+  },
+  "include": ["scripts", "test", "src/logic", "src/types.ts", "vite.config.ts"]
+}

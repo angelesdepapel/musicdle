@@ -1,0 +1,17 @@
+{
+  // Código del navegador (src/). TS 7: strict, module esnext y target reciente vienen por defecto.
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "moduleResolution": "bundler",
+    "types": ["vite/client"],
+    "noEmit": true,
+    // Imports con extensión .ts y sin sintaxis que Node no pueda borrar (enums, etc.):
+    // así la misma lógica corre en el navegador (Vite) y en Node (tests y script del catálogo).
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

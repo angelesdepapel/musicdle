@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "sample": true,
+  "albums": [
+    { "id": "sample-01", "title": "Ceniza en la Catedral", "artist": "Los Cuervos de Prueba", "year": 1991, "language": "es", "genres": ["Rock"], "styles": ["Shoegaze", "Dream Pop"], "country": "CL", "reissues": 3, "tracks": 10, "durationSec": 2880, "rating": 4.1, "ratingCount": 400, "coverColor": "#1e3a8a" },
+    { "id": "sample-02", "title": "Velorio Eléctrico", "artist": "Marta Ficticia", "year": 1984, "language": "es", "genres": ["Rock"], "styles": ["Post-Punk"], "country": "AR", "reissues": 12, "tracks": 9, "durationSec": 2460, "rating": 3.9, "ratingCount": 2133, "coverColor": "#000000" },
+    { "id": "sample-03", "title": "Northern Static", "artist": "The Placeholder Choir", "year": 1994, "language": "en", "genres": ["Rock"], "styles": ["Shoegaze"], "country": "GB", "reissues": 1, "tracks": 12, "durationSec": 3300, "rating": 4.3, "ratingCount": 5000, "coverColor": "#ff69b4" },
+    { "id": "sample-04", "title": "Lumen", "artist": "Test Pattern", "year": 2003, "language": null, "genres": ["Electronic"], "styles": ["IDM", "Ambient"], "country": "DE", "reissues": 0, "tracks": 14, "durationSec": 4200, "rating": 4.0, "ratingCount": 300, "coverColor": "#f4f1ea" },
+    { "id": "sample-05", "title": "Hollow Saints", "artist": "Dummy Data", "year": 2011, "language": "en", "genres": ["Rock", "Pop"], "styles": ["Indie Rock"], "country": "US", "reissues": 2, "tracks": 11, "durationSec": 2700, "rating": 3.6, "ratingCount": 8000, "coverColor": "#ff0033" },
+    { "id": "sample-06", "title": "Kōri no Mori", "artist": "Kasō Ongaku", "year": 1998, "language": "ja", "genres": ["Electronic", "Pop"], "styles": ["Synth-pop"], "country": "JP", "reissues": 5, "tracks": 13, "durationSec": 3540, "rating": 4.2, "ratingCount": 700, "coverColor": "#00bcd4" },
+    { "id": "sample-07", "title": "Rito de Invierno", "artist": "Conjunto Inventado", "year": 1972, "language": "es", "genres": ["Folk, World, & Country"], "styles": ["Nueva Canción"], "country": "CL", "reissues": 8, "tracks": 12, "durationSec": 2280, "rating": 4.4, "ratingCount": 150, "coverColor": "#5c3a1e" },
+    { "id": "sample-08", "title": "Sulphur Hymns", "artist": "Mock Orchestra", "year": 2016, "language": "en", "genres": ["Rock"], "styles": ["Post Rock"], "country": "CA", "reissues": 0, "tracks": 6, "durationSec": 4680, "rating": 4.1, "ratingCount": 1100, "coverColor": "#808080" },
+    { "id": "sample-09", "title": "Bossa do Fim", "artist": "Fulano de Teste", "year": 1969, "language": "pt", "genres": ["Jazz", "Latin"], "styles": ["Bossa Nova"], "country": "BR", "reissues": 15, "tracks": 12, "durationSec": 1980, "rating": 4.3, "ratingCount": 2600, "coverColor": "#f2d000" },
+    { "id": "sample-10", "title": "Nachtgebet", "artist": "Probeband", "year": 1983, "language": "de", "genres": ["Electronic"], "styles": ["Darkwave", "Coldwave"], "country": "DE", "reissues": 4, "tracks": 8, "durationSec": 2340, "rating": 3.8, "ratingCount": 200, "coverColor": "#7b2cbf" },
+    { "id": "sample-11", "title": "Green Machine Sermon", "artist": "Example Collective", "year": 2007, "language": "en", "genres": ["Hip Hop"], "styles": ["Conscious", "Boom Bap"], "country": "US", "reissues": 2, "tracks": 18, "durationSec": 3960, "rating": 3.7, "ratingCount": 3167, "coverColor": "#2e8b57" },
+    { "id": "sample-12", "title": "Marea Lenta", "artist": "Señorita Simulada", "year": 2020, "language": "es", "genres": ["Pop", "Latin"], "styles": ["Indie Pop"], "country": "MX", "reissues": 1, "tracks": 10, "durationSec": 2100, "rating": 3.5, "ratingCount": 1333, "coverColor": "#ff8800" }
+  ]
+}
