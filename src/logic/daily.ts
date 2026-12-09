@@ -55,10 +55,13 @@ function mod(n: number, m: number): number {
   return ((n % m) + m) % m;
 }
 
-export function albumForDay<T extends { id: string }>(albums: readonly T[], dateKey: string): T {
+/** Semillas de cada modo: cada uno recorre el catálogo en su propio orden. */
+export const MODE_SEEDS = { clasico: SEED, caratula: 0x636f_7665, cadena: 0x6361_6465 } as const;
+
+export function albumForDay<T extends { id: string }>(albums: readonly T[], dateKey: string, seed: number = SEED): T {
   if (albums.length === 0) throw new Error("catálogo vacío");
   // Orden estable por id antes de barajar, para no depender del orden del JSON.
   const sorted = albums.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const order = seededShuffle(sorted, SEED);
+  const order = seededShuffle(sorted, seed);
   return order[mod(dayNumber(dateKey), order.length)]!;
 }

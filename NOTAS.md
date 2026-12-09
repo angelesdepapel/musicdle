@@ -120,3 +120,19 @@ distribución real del catálogo (cuantiles).
 - Recalibrar `src/logic/buckets.ts` con los cuantiles de la corrida completa.
 - Pitchfork BNM como semilla extra (decidir si vale la pena).
 - Casos raros: pistas ocultas alargan la duración (Deftones – Around the Fur sale 74 min).
+
+## Modos (2026-12-09)
+
+Pantalla de inicio con tres modos; cada uno en su `#hash` y con su progreso del día en
+localStorage (`musicdle:<fecha>`, `musicdle:caratula:<fecha>`, `musicdle:cadena:<fecha>`).
+Cada modo recorre el catálogo con su propia semilla (`MODE_SEEDS` en `daily.ts`).
+
+- **Clásico**: el de categorías.
+- **Carátula**: un cuadrado de la carátula (Cover Art Archive en 500 px) alrededor de un punto
+  del día. El lado parte en 10 % y crece geométrico: con 10 fallos se ve la mitad del área, con
+  14 entera (`src/logic/zoom.ts`). Solo se aleja el zoom; no muestra categorías.
+- **Cadena**: disco base del día y preguntas sobre la base (mismo año, N años más antiguo/nuevo,
+  misma década, mismo artista, otro artista del mismo país, mismo idioma, comparte género, mismo
+  color). La respuesta correcta pasa a ser la base. 3 vidas; fallar o saltar cuesta una. Solo
+  salen preguntas con respuestas en el catálogo sin usar (`src/logic/chain.ts`); "mismo idioma"
+  con inglés y "mismo país" con EE. UU./Reino Unido salen menos porque son muy fáciles.

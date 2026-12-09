@@ -14,59 +14,15 @@
   </head>
   <body>
     <header class="top">
-      <h1>Musicdle</h1>
-      <p class="sub">Adivina el disco del día · <span id="date"></span></p>
+      <h1><a href="#">Musicdle</a></h1>
+      <p id="sub" class="sub"></p>
     </header>
 
     <p id="sample-banner" class="banner" hidden>
       Catálogo de ejemplo: discos inventados para desarrollar la interfaz.
     </p>
 
-    <main>
-      <section class="guess" aria-label="Proponer un disco">
-        <div class="combo">
-          <input
-            id="guess-input"
-            type="text"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="Escribe un disco o artista…"
-            role="combobox"
-            aria-expanded="false"
-            aria-controls="suggestions"
-            aria-autocomplete="list"
-          />
-          <ul id="suggestions" role="listbox" hidden></ul>
-        </div>
-        <p id="status" class="status" aria-live="polite"></p>
-      </section>
-
-      <section class="hints" aria-label="Pistas">
-        <div class="hints-head">
-          <h2>Pistas</h2>
-          <span id="hint-info"></span>
-        </div>
-        <div id="hint-buttons" class="hint-buttons"></div>
-        <dl id="hint-revealed" class="hint-revealed"></dl>
-      </section>
-
-      <section id="win" class="win" hidden aria-live="polite"></section>
-
-      <section class="board" aria-label="Intentos">
-        <div class="board-scroll">
-          <table id="board">
-            <thead></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <p class="legend">
-          <span class="chip correcto">igual</span>
-          <span class="chip cerca">cerca</span>
-          <span class="chip lejos">lejos</span>
-          <span>↑ el disco del día es mayor · ↓ es menor</span>
-        </p>
-      </section>
-    </main>
+    <main id="app"></main>
 
     <footer class="foot">
       Datos de MusicBrainz y Discogs. Carátulas de Cover Art Archive.
